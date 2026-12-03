@@ -1,47 +1,83 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Santa Aura | Acesso</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="container">
   <h2>Hospital Santa Aura</h2>
   <img src="imagem.webp" width="150px">
-  <input id="usuario" placeholder="Usuário">
-  <input id="senha" type="password" placeholder="Senha">
-  <button onclick="login()">Entrar</button>
-
+  <input id="usuario" placeholder="Usuário" autocomplete="username">
+  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="btn-entrar" onclick="login()">Entrar</button>
 </div>
 
 <script>
-function login() {
-  fetch("http://localhost:3000/login", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      usuario: usuario.value,
-      senha: senha.value
-    })
-  })
-  .then(r => r.json())
-  .then(data => {
-    if(data.tipo === "triagem") location.href = "triagem.html";
-    if(data.tipo === "medico") location.href = "medico.html";
-    if(data.tipo === "atendimento") location.href = "atendimento.html";
-  });
+const paginasPorPerfil = {
+  triagem: "triagem.html",
+  medico: "medico.html",
+  atendimento: "atendimento.html",
+  farmacia: "medicacoes.html",
+  admin: "admin.html"
+};
+
+async function login() {
+  const usuario = document.getElementById("usuario").value.trim();
+  const senha = document.getElementById("senha").value;
+  const botao = document.getElementById("btn-entrar");
+
+  if (!usuario || !senha) {
+    alert("Informe o usuário e a senha.");
+    return;
+  }
+
+  botao.disabled = true;
+  try {
+    const resposta = await fetch("/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ usuario, senha })
+    });
+    const data = await resposta.json();
+    if (!resposta.ok) throw new Error(data.erro || "Não foi possível entrar.");
+
+    const { token, ...user } = data;
+    const destino = paginasPorPerfil[user.tipo];
+    if (!token || !destino) {
+      throw new Error("Perfil sem página de acesso configurada. Peça ao administrador para revisar o usuário.");
+    }
+    localStorage.setItem("hospital_token", token);
+    localStorage.setItem("hospital_user", JSON.stringify(user));
+    window.location.href = destino;
+  } catch (erro) {
+    alert(erro.message || "Não foi possível conectar ao servidor.");
+  } finally {
+    botao.disabled = false;
+  }
 }
 
-// Atalho secreto: Ctrl  + Alt + A redireciona  para admin.html
+document.getElementById("senha").addEventListener("keydown", event => {
+  if (event.key === "Enter") login();
+});
 
 window.addEventListener("keydown", function(e) {
   if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")) {
     e.preventDefault();
-    window.location.href = "admin.html";
+    const user = JSON.parse(localStorage.getItem("hospital_user") || "null");
+    if (
+      user &&
+      ["farmacia", "admin", "medico", "atendimento"].includes(user.tipo) &&
+      localStorage.getItem("hospital_token")
+    ) {
+      window.location.href = "almoxarifado.html";
+    } else {
+      alert("Acesso restrito ao perfil administrativo.");
+    }
   }
-}
-
-
-);
+});
 </script>
 </body>
 </html>
