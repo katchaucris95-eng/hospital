@@ -1,11 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentinela | Painel Médico</title>
+    <title>Hospital Santa Aura | Painel Médico</title>
 
     <link rel="stylesheet" href="css/medico.css">
 </head>
@@ -37,33 +37,18 @@
             placeholder="Paciente selecionado"
             readonly
         >
+        <input id="pacienteId" type="hidden">
+        <input id="triagemId" type="hidden">
 
         <div class="dados">
 
-            <input
-                id="idade"
-                placeholder="Idade"
-                readonly
-            >
-
-            <input
-                id="sangue"
-                placeholder="Tipo sanguíneo"
-                readonly
-            >
-
-            <input
-                id="convenio"
-                placeholder="Convênio"
-                readonly
-            >
+            <input id="idade" placeholder="Idade" readonly>
+            <input id="sangue" placeholder="Tipo sanguíneo" readonly>
+            <input id="convenio" placeholder="Convênio" readonly>
 
         </div>
 
-        <textarea
-            id="diagnostico"
-            placeholder="Diagnóstico detalhado">
-        </textarea>
+        <textarea id="diagnostico" placeholder="Diagnóstico detalhado"></textarea>
 
         <select id="status">
             <option>Aguardando</option>
@@ -73,407 +58,182 @@
         </select>
 
         <select id="medicacao">
-
-            <option value="">
-                Selecione a medicação
-            </option>
-
+            <option value="">Selecione a medicação</option>
         </select>
 
-        <textarea
-            id="exames"
-            placeholder="Exames solicitados">
-        </textarea>
+        <input
+            id="quantidadePrescrita"
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            aria-label="Quantidade prescrita"
+            placeholder="Quantidade prescrita"
+        >
 
-        <textarea
-            id="evolucao"
-            placeholder="Evolução médica">
-        </textarea>
+        <textarea id="exames" placeholder="Exames solicitados"></textarea>
+        <textarea id="evolucao" placeholder="Evolução médica"></textarea>
+        <textarea id="obs" placeholder="Observações"></textarea>
 
-        <textarea
-            id="obs"
-            placeholder="Observações">
-        </textarea>
-
-        <button type="button" onclick="salvar()">
+        <button id="btn-salvar" type="button" onclick="salvar()">
             💾 Salvar Consulta
         </button>
+        <p id="resultado" role="status" aria-live="polite"></p>
 
     </section>
 
 </div>
 
+<script src="js/session.js"></script>
 <script>
+"use strict";
 
 let triagensCarregadas = [];
 
-
-// ELEMENTOS DA PÁGINA
-
-const campoPaciente = document.getElementById("paciente");
-const campoIdade = document.getElementById("idade");
-const campoSangue = document.getElementById("sangue");
-const campoConvenio = document.getElementById("convenio");
-
-const campoDiagnostico = document.getElementById("diagnostico");
-const campoStatus = document.getElementById("status");
-const campoMedicacao = document.getElementById("medicacao");
-
-const campoExames = document.getElementById("exames");
-const campoEvolucao = document.getElementById("evolucao");
-const campoObs = document.getElementById("obs");
-
-
-// FUNÇÃO PARA VERIFICAR RESPOSTAS DA API
-
 async function requisicao(url, opcoes = {}) {
-
     const resposta = await fetch(url, opcoes);
-
     const dados = await resposta.json();
-
     if (!resposta.ok) {
-        throw new Error(
-            dados.erro || dados.mensagem || "Erro na comunicação com o servidor."
-        );
+        throw new Error(dados.erro || dados.mensagem || "Erro na comunicação com o servidor.");
     }
-
     return dados;
 }
 
+function selecionar(index) {
+    const triagem = triagensCarregadas[index];
+    if (!triagem) return;
 
-// CARREGAR PACIENTES DA TRIAGEM
+    document.getElementById("paciente").value = triagem.nome || "";
+    document.getElementById("pacienteId").value = triagem.pacienteId || "";
+    document.getElementById("triagemId").value = triagem.id;
+    document.getElementById("idade").value = triagem.idade || "";
+    document.getElementById("sangue").value = triagem.sangue || "";
+    document.getElementById("convenio").value = triagem.convenio || "";
+    document.getElementById("obs").value = triagem.observacao || "";
+
+    if (triagem.alergia && triagem.alergia.toLowerCase() !== "nenhuma") {
+        alert("⚠️ Atenção! Alergia do paciente: " + triagem.alergia);
+    }
+}
 
 async function carregar() {
-
     const div = document.getElementById("triagens");
-
+    div.textContent = "Carregando pacientes...";
     try {
-
         const data = await requisicao("/triagens");
-
         triagensCarregadas = data;
+        div.replaceChildren();
 
-        div.innerHTML = "";
-
-        if (!Array.isArray(data) || data.length === 0) {
-
-            div.innerHTML = "<p>Nenhum paciente aguardando atendimento.</p>";
-
+        const aguardando = data.filter(item =>
+            !["finalizado", "finalizada", "cancelada"].includes(String(item.status || "").toLowerCase())
+        );
+        if (!aguardando.length) {
+            div.textContent = "Nenhum paciente aguardando atendimento.";
             return;
         }
 
-        data.forEach((t, index) => {
+        aguardando.forEach(triagem => {
+            const index = triagensCarregadas.indexOf(triagem);
+            const card = document.createElement("div");
+            card.className = "card";
 
-            div.innerHTML += `
-
-                <div class="card">
-
-                    <h3>${t.nome || "Paciente"}</h3>
-
-                    <p>
-                        <b>Sintoma:</b>
-                        ${t.sintoma || "Não informado"}
-                    </p>
-
-                    <p>
-                        <b>Temperatura:</b>
-                        ${t.temperatura || "--"} °C
-                    </p>
-
-                    <p>
-                        <b>Pressão:</b>
-                        ${t.pressao || "--"}
-                    </p>
-
-                    <p>
-                        <b>Saturação:</b>
-                        ${t.saturacao || "--"}%
-                    </p>
-
-                    <span class="${t.risco || ""}">
-                        ${t.risco || "Não informado"}
-                    </span>
-
-                    <p>
-                        <b>Alergia:</b>
-                        ${t.alergia || "Nenhuma"}
-                    </p>
-
-                    <button type="button" onclick="selecionar(${index})">
-                        Atender
-                    </button>
-
-                </div>
-
-            `;
-
+            const nome = document.createElement("h3");
+            nome.textContent = triagem.nome || "Paciente";
+            const sintoma = document.createElement("p");
+            sintoma.textContent = "Sintoma: " + (triagem.sintoma || "Não informado");
+            const temperatura = document.createElement("p");
+            temperatura.textContent = "Temperatura: " + (triagem.temperatura || "--") + " °C";
+            const pressao = document.createElement("p");
+            pressao.textContent = "Pressão: " + (triagem.pressao || "--");
+            const saturacao = document.createElement("p");
+            saturacao.textContent = "Saturação: " + (triagem.saturacao || "--") + "%";
+            const risco = document.createElement("span");
+            risco.className = triagem.risco || "";
+            risco.textContent = triagem.risco || "Não informado";
+            const alergia = document.createElement("p");
+            alergia.textContent = "Alergia: " + (triagem.alergia || "Nenhuma");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Atender";
+            button.addEventListener("click", () => selecionar(index));
+            card.append(nome, sintoma, temperatura, pressao, saturacao, risco, alergia, button);
+            div.appendChild(card);
         });
-
     } catch (erro) {
-
-        div.innerHTML = "<p>Erro ao carregar pacientes.</p>";
-
+        div.textContent = "Erro ao carregar pacientes: " + erro.message;
         console.error(erro);
-
     }
-
 }
-
-
-// SELECIONAR PACIENTE
-
-function selecionar(index) {
-
-    const t = triagensCarregadas[index];
-
-    if (!t) return;
-
-    campoPaciente.value = t.nome || "";
-
-    campoIdade.value = t.idade || "";
-
-    campoSangue.value = t.sangue || "";
-
-    campoConvenio.value = t.convenio || "";
-
-    campoObs.value = t.observacao || "";
-
-    if (t.alergia && t.alergia !== "Nenhuma") {
-
-        alert("⚠️ Atenção! Alergia do paciente: " + t.alergia);
-
-    }
-
-}
-
-
-// CARREGAR MEDICAMENTOS
 
 async function carregarMedicacoes() {
-
+    const select = document.getElementById("medicacao");
     try {
-
         const data = await requisicao("/lista-medicacoes");
-
-        campoMedicacao.innerHTML = `
-            <option value="">Selecione a medicação</option>
-        `;
-
-        data.forEach(m => {
-
+        data.forEach(medicamento => {
             const option = document.createElement("option");
-
-            option.value = m;
-
-            option.textContent = m;
-
-            campoMedicacao.appendChild(option);
-
+            option.value = medicamento.id;
+            option.textContent = `${medicamento.nome} (${medicamento.quantidade} ${medicamento.unidade})`;
+            select.appendChild(option);
         });
-
     } catch (erro) {
-
-        console.error("Erro ao carregar medicações:", erro);
-
-        alert("Não foi possível carregar a lista de medicamentos.");
-
+        document.getElementById("resultado").textContent =
+            "Não foi possível carregar os medicamentos: " + erro.message;
     }
-
 }
 
-
-// SALVAR CONSULTA E ATUALIZAR ESTOQUE
-
 async function salvar() {
+    const paciente = document.getElementById("paciente").value;
+    const medicamento = document.getElementById("medicacao").value;
+    const quantidade = Number(document.getElementById("quantidadePrescrita").value);
+    const resultado = document.getElementById("resultado");
+    const botao = document.getElementById("btn-salvar");
 
-    if (!campoPaciente.value) {
-
+    if (!paciente) {
         alert("Selecione um paciente primeiro.");
-
+        return;
+    }
+    if (medicamento && (!Number.isSafeInteger(quantidade) || quantidade <= 0)) {
+        resultado.textContent = "Informe uma quantidade prescrita válida.";
         return;
     }
 
-    const medicacaoEscolhida = campoMedicacao.value;
-
-    let medicamentoEstoque = null;
-
-    let estoqueDescontado = false;
-
+    botao.disabled = true;
+    resultado.textContent = "Salvando consulta...";
     try {
-
-        // 1. VERIFICAR SE O MEDICAMENTO EXISTE NO ESTOQUE
-
-        if (medicacaoEscolhida) {
-
-            const estoque = await requisicao("/estoque");
-
-            medicamentoEstoque = estoque.find(m =>
-
-                m.nome.trim().toLowerCase() ===
-                medicacaoEscolhida.trim().toLowerCase()
-
-            );
-
-            if (!medicamentoEstoque) {
-
-                throw new Error(
-                    "Esse medicamento não foi encontrado no Almoxarifado."
-                );
-
-            }
-
-            if (Number(medicamentoEstoque.quantidade) < 1) {
-
-                throw new Error(
-                    "Medicamento sem estoque disponível!"
-                );
-
-            }
-
-        }
-
-
-        // 2. DESCONTAR UMA UNIDADE DO ESTOQUE
-
-        if (medicamentoEstoque) {
-
-            await requisicao(
-                `/estoque/${medicamentoEstoque.id}`,
-                {
-                    method: "PATCH",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        quantidade: -1
-                    })
-                }
-            );
-
-            estoqueDescontado = true;
-
-        }
-
-
-        // 3. SALVAR A CONSULTA
-
-        await requisicao("/consulta", {
-
+        const dados = await requisicao("/consulta", {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-
-                paciente: campoPaciente.value,
-
-                diagnostico: campoDiagnostico.value,
-
-                status: campoStatus.value,
-
-                medicacao: medicacaoEscolhida,
-
-                exames: campoExames.value,
-
-                evolucao: campoEvolucao.value,
-
-                obs: campoObs.value
-
+                paciente,
+                pacienteId: document.getElementById("pacienteId").value,
+                triagemId: document.getElementById("triagemId").value,
+                diagnostico: document.getElementById("diagnostico").value,
+                status: document.getElementById("status").value,
+                medicacao: medicamento,
+                quantidadePrescrita: medicamento ? quantidade : null,
+                exames: document.getElementById("exames").value,
+                evolucao: document.getElementById("evolucao").value,
+                obs: document.getElementById("obs").value
             })
-
         });
 
-
-        // 4. CONFIRMAR OPERAÇÃO
-
-        if (medicamentoEstoque) {
-
-            alert(
-                "Consulta salva com sucesso!\n\n" +
-                "Medicamento: " + medicacaoEscolhida +
-                "\nUma unidade foi retirada do Almoxarifado."
-            );
-
-        } else {
-
-            alert("Consulta salva com sucesso!");
-
-        }
-
-
-        // LIMPAR CAMPOS
-
-        campoDiagnostico.value = "";
-
-        campoExames.value = "";
-
-        campoEvolucao.value = "";
-
-        campoObs.value = "";
-
-        campoMedicacao.value = "";
-
-        campoStatus.value = "Aguardando";
-
+        resultado.textContent = dados.prescricao
+            ? "Consulta salva. Prescrição aguardando dispensação; o estoque não foi alterado."
+            : "Consulta salva com sucesso.";
+        document.getElementById("diagnostico").value = "";
+        document.getElementById("exames").value = "";
+        document.getElementById("evolucao").value = "";
+        document.getElementById("obs").value = "";
+        document.getElementById("medicacao").value = "";
     } catch (erro) {
-
-        console.error(erro);
-
-        // SE A CONSULTA FALHAR, DEVOLVER A UNIDADE AO ESTOQUE
-
-        if (estoqueDescontado && medicamentoEstoque) {
-
-            try {
-
-                await requisicao(
-                    `/estoque/${medicamentoEstoque.id}`,
-                    {
-                        method: "PATCH",
-
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-
-                        body: JSON.stringify({
-                            quantidade: 1
-                        })
-                    }
-                );
-
-            } catch (erroEstorno) {
-
-                console.error(
-                    "Erro ao devolver medicamento ao estoque:",
-                    erroEstorno
-                );
-
-                alert(
-                    "Atenção: não foi possível devolver automaticamente " +
-                    "o medicamento ao estoque. Confira o Almoxarifado."
-                );
-
-            }
-
-        }
-
-        alert(erro.message);
-
+        resultado.textContent = "Erro ao salvar: " + erro.message;
+    } finally {
+        botao.disabled = false;
     }
-
 }
 
-
-// INICIAR PÁGINA
-
 carregar();
-
 carregarMedicacoes();
-
 </script>
 
 </body>
