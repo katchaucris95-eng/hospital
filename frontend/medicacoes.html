@@ -11,382 +11,229 @@
 
 </head>
 
-
 <body>
-
 
     <div class="container">
 
-
         <h2>💊 Controle de Medicações</h2>
 
-
-
         <div class="topo">
-
             <h3>Prescrições Médicas</h3>
-
-            <p>
-                Acompanhamento dos medicamentos dos pacientes
-            </p>
-
-
+            <p>Acompanhamento dos medicamentos dos pacientes</p>
         </div>
 
-
-
-
-        <div id="listaMedicacoes"></div>
-
-
+        <p id="mensagem" role="status" aria-live="polite"></p>
+        <div id="listaMedicacoes">Carregando prescrições...</div>
 
     </div>
 
-
-
-
-
+    <script src="js/session.js"></script>
     <script>
-
-
-        function carregarMedicacoesPrescritas() {
-
-
-
-            fetch("/medicacoes")
-
-
-                .then(res => res.json())
-
-
-                .then(data => {
-
-
-
-                    const lista = document.getElementById(
-                        "listaMedicacoes"
-                    );
-
-
-
-                    lista.innerHTML = "";
-
-
-
-
-
-                    if (data.length === 0) {
-
-
-                        lista.innerHTML = `
-
-<div class="vazio">
-
-<h3>📭 Nenhuma prescrição encontrada</h3>
-
-<p>
-Não existem medicamentos registrados.
-</p>
-
-</div>
-
-`;
-
-                        return;
-
-
-                    }
-
-
-
-
-
-
-
-                    data.forEach(med => {
-
-
-                        lista.innerHTML += `
-
-
-
-<div class="card">
-
-
-
-<div class="cabecalho">
-
-
-<h3>
-👤 ${med.paciente}
-</h3>
-
-
-<span class="status ${med.status}">
-${med.status || "Ativa"}
-</span>
-
-
-
-</div>
-
-
-
-
-
-
-
-<div class="dados">
-
-
-
-<div>
-
-<b>🆔 Prontuário</b>
-
-<p>
-${med.prontuario || "Não informado"}
-</p>
-
-</div>
-
-
-
-
-<div>
-
-<b>🧾 CPF</b>
-
-<p>
-${med.cpf || "Não informado"}
-</p>
-
-</div>
-
-
-
-
-
-<div>
-
-<b>🩺 Médico</b>
-
-<p>
-${med.medico || "Não informado"}
-</p>
-
-</div>
-
-
-
-
-
-<div>
-
-<b>📅 Data</b>
-
-<p>
-${med.data || "Não informado"}
-</p>
-
-</div>
-
-
-
-
-</div>
-
-
-
-
-
-
-<hr>
-
-
-
-
-
-
-<div class="medicamento">
-
-
-
-<h3>
-💊 Medicamento
-</h3>
-
-
-
-<p>
-<strong>
-Nome:
-</strong>
-
-${med.medicacao}
-
-</p>
-
-
-
-
-
-<p>
-
-<strong>
-Dosagem:
-</strong>
-
-${med.dosagem || "Não informado"}
-
-</p>
-
-
-
-
-
-<p>
-
-<strong>
-Via:
-</strong>
-
-${med.via || "Não informado"}
-
-</p>
-
-
-
-
-
-
-<p>
-
-<strong>
-Frequência:
-</strong>
-
-${med.frequencia || "Não informado"}
-
-</p>
-
-
-
-
-
-
-<p>
-
-<strong>
-Horário:
-</strong>
-
-${med.horario || "Não informado"}
-
-</p>
-
-
-
-
-
-
-
-<p>
-
-<strong>
-Tempo de uso:
-</strong>
-
-${med.duracao || "Não informado"}
-
-</p>
-
-
-
-</div>
-
-
-
-
-
-
-
-<div class="diagnostico">
-
-
-
-<h3>
-📋 Informações Clínicas
-</h3>
-
-
-
-<p>
-
-<strong>
-Diagnóstico:
-</strong>
-
-${med.diagnostico || "Não informado"}
-
-</p>
-
-
-
-
-
-
-<p>
-
-<strong>
-Observações:
-</strong>
-
-${med.obs || "Nenhuma"}
-
-</p>
-
-
-
-
-</div>
-
-
-
-
-
-
-</div>
-
-
-
-`;
-
-
-
+    "use strict";
+
+    const lista = document.getElementById("listaMedicacoes");
+    const mensagem = document.getElementById("mensagem");
+    const usuarioAtual = JSON.parse(localStorage.getItem("hospital_user") || "{}");
+    const podeDispensar = ["farmacia", "admin"].includes(usuarioAtual.tipo);
+    const podeCancelar = ["medico", "admin"].includes(usuarioAtual.tipo);
+
+    async function requisicao(url, opcoes = {}) {
+        const resposta = await fetch(url, opcoes);
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.erro || "Falha na operação.");
+        return dados;
+    }
+
+    function paragrafo(parent, rotulo, valor) {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = rotulo + ": ";
+        p.append(strong, document.createTextNode(valor || "Não informado"));
+        parent.appendChild(p);
+    }
+
+    function botao(parent, texto, callback) {
+        const element = document.createElement("button");
+        element.type = "button";
+        element.textContent = texto;
+        element.addEventListener("click", () => callback(element));
+        parent.appendChild(element);
+        return element;
+    }
+
+    function criarCard(med) {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const cabecalho = document.createElement("div");
+        cabecalho.className = "cabecalho";
+        const paciente = document.createElement("h3");
+        paciente.textContent = "👤 " + (med.paciente || "Paciente");
+        const status = document.createElement("span");
+        status.className = "status " + String(med.status || "").toLowerCase().replaceAll(" ", "-");
+        status.textContent = med.status || "Ativa";
+        cabecalho.append(paciente, status);
+        card.appendChild(cabecalho);
+
+        const dados = document.createElement("div");
+        dados.className = "dados";
+        const fields = [
+            ["Prontuário", med.pacienteId || "Não informado"],
+            ["CPF", med.cpf || "Não informado"],
+            ["Médico", med.medico || "Não informado"],
+            ["Data", med.createdAt ? new Date(med.createdAt).toLocaleString("pt-BR") : "Não informado"]
+        ];
+        fields.forEach(([label, value]) => {
+            const box = document.createElement("div");
+            const title = document.createElement("b");
+            title.textContent = label;
+            const p = document.createElement("p");
+            p.textContent = value;
+            box.append(title, p);
+            dados.appendChild(box);
+        });
+        card.appendChild(dados);
+
+        const hr = document.createElement("hr");
+        card.appendChild(hr);
+
+        const medication = document.createElement("div");
+        medication.className = "medicamento";
+        const medicationHeading = document.createElement("h3");
+        medicationHeading.textContent = "💊 Medicamento";
+        medication.appendChild(medicationHeading);
+        paragrafo(medication, "Nome", med.medicacao);
+        paragrafo(medication, "Quantidade prescrita", med.quantidadePrescrita
+            ? `${med.quantidadePrescrita} unidades`
+            : "");
+        paragrafo(medication, "Quantidade dispensada", med.quantidadeDispensada != null
+            ? `${med.quantidadeDispensada} unidades`
+            : "");
+        paragrafo(medication, "Dosagem", med.dosagem);
+        paragrafo(medication, "Via", med.via);
+        paragrafo(medication, "Frequência", med.frequencia);
+        paragrafo(medication, "Tempo de uso", med.duracao);
+        card.appendChild(medication);
+
+        const diagnosis = document.createElement("div");
+        diagnosis.className = "diagnostico";
+        const diagnosisHeading = document.createElement("h3");
+        diagnosisHeading.textContent = "📋 Informações Clínicas";
+        diagnosis.appendChild(diagnosisHeading);
+        paragrafo(diagnosis, "Diagnóstico", med.diagnostico);
+        paragrafo(diagnosis, "Observações", med.obs || "Nenhuma");
+        card.appendChild(diagnosis);
+
+        if (med.dispensacoes && med.dispensacoes.length) {
+            med.dispensacoes.forEach(item => {
+                const entry = document.createElement("div");
+                entry.className = "dispense";
+                paragrafo(
+                    entry,
+                    "Entrega",
+                    `${item.quantidade} unidade(s) · ${item.responsavel} · ${new Date(item.data).toLocaleString("pt-BR")}${item.estornada ? " · Estornada" : ""}`
+                );
+                if (podeDispensar && !item.estornada) {
+                    botao(entry, "Estornar dispensação", async button => {
+                        if (!confirm("Confirmar estorno da dispensação?")) return;
+                        button.disabled = true;
+                        try {
+                            await requisicao(`/dispensacoes/${encodeURIComponent(item.movimentoId)}/estornar`, { method: "POST" });
+                            mensagem.textContent = "Estorno registrado e estoque devolvido.";
+                            await carregarMedicacoesPrescritas();
+                        } catch (error) {
+                            mensagem.textContent = error.message;
+                            button.disabled = false;
+                        }
                     });
-
-
-
-
-                });
-
-
-
+                }
+                card.appendChild(entry);
+            });
         }
 
+        if (!med.registroHistorico && podeDispensar &&
+            ["Pendente", "Parcialmente dispensada"].includes(med.status)) {
+            const actions = document.createElement("div");
+            actions.className = "prescricao-acoes";
+            botao(actions, "Confirmar dispensação", async button => {
+                const saldo = Number(med.quantidadePrescrita) - Number(med.quantidadeDispensada || 0);
+                const valor = prompt(`Quantidade a entregar (saldo: ${saldo}):`, String(saldo));
+                if (valor === null) return;
+                const quantidade = Number(valor);
+                if (!Number.isSafeInteger(quantidade) || quantidade <= 0) {
+                    mensagem.textContent = "Informe uma quantidade inteira maior que zero.";
+                    return;
+                }
+                button.disabled = true;
+                const chave = `dispensacao-${med.id}`;
+                const idempotencyKey = sessionStorage.getItem(chave) || crypto.randomUUID();
+                sessionStorage.setItem(chave, idempotencyKey);
+                try {
+                    const retorno = await requisicao(`/prescricoes/${encodeURIComponent(med.id)}/dispensar`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Idempotency-Key": idempotencyKey
+                        },
+                        body: JSON.stringify({ quantidade })
+                    });
+                    sessionStorage.removeItem(chave);
+                    mensagem.textContent = retorno.repetida
+                        ? "Esta solicitação já havia sido processada."
+                        : `Dispensação confirmada. Estoque restante: ${retorno.estoqueAtualizado}.`;
+                    await carregarMedicacoesPrescritas();
+                } catch (error) {
+                    mensagem.textContent = error.message;
+                    button.disabled = false;
+                }
+            });
 
+            if (podeCancelar && Number(med.quantidadeDispensada || 0) === 0) {
+                botao(actions, "Cancelar prescrição", async button => {
+                    if (!confirm("Cancelar esta prescrição?")) return;
+                    button.disabled = true;
+                    try {
+                        await requisicao(`/prescricoes/${encodeURIComponent(med.id)}/cancelar`, { method: "POST" });
+                        mensagem.textContent = "Prescrição cancelada sem baixa no estoque.";
+                        await carregarMedicacoesPrescritas();
+                    } catch (error) {
+                        mensagem.textContent = error.message;
+                        button.disabled = false;
+                    }
+                });
+            }
+            card.appendChild(actions);
+        }
+        return card;
+    }
 
+    async function carregarMedicacoesPrescritas() {
+        lista.textContent = "Carregando prescrições...";
+        try {
+            const data = await requisicao("/medicacoes", { cache: "no-store" });
+            lista.replaceChildren();
+            if (!data.length) {
+                const vazio = document.createElement("div");
+                vazio.className = "vazio";
+                const title = document.createElement("h3");
+                title.textContent = "📭 Nenhuma prescrição encontrada";
+                const text = document.createElement("p");
+                text.textContent = "Não existem medicamentos registrados.";
+                vazio.append(title, text);
+                lista.appendChild(vazio);
+                return;
+            }
+            data
+                .slice()
+                .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+                .forEach(med => lista.appendChild(criarCard(med)));
+        } catch (error) {
+            lista.textContent = "Não foi possível carregar as prescrições: " + error.message;
+        }
+    }
 
-
-        carregarMedicacoesPrescritas();
-
-
-
+    carregarMedicacoesPrescritas();
     </script>
 
-
-
 </body>
-
 </html>
