@@ -16,6 +16,7 @@
     <header class="cabecalho">
         <h2>🏥 Triagem Hospitalar</h2>
         <button type="button" onclick="abrirTV()">📺 Abrir TV</button>
+        <a href="index.html" data-logout>Sair</a>
     </header>
 
     <section class="painel">
@@ -33,6 +34,7 @@
 
     <form id="form-triagem" class="painel">
         <h3>Dados do paciente</h3>
+        <input id="pacienteId" type="hidden">
 
         <div class="grade">
             <input id="nome" placeholder="Nome completo" required>
@@ -110,6 +112,7 @@
     </form>
 </div>
 
+<script src="js/session.js"></script>
 <script>
     const form = document.getElementById("form-triagem");
 
@@ -155,13 +158,25 @@
                 const botao = document.createElement("button");
                 botao.type = "button";
                 botao.className = "btn-tv";
-                botao.textContent = "Chamar na TV";
+                botao.textContent = "Selecionar paciente";
 
                 botao.addEventListener("click", () => {
-                    chamarNaTV(paciente.nome);
+                    document.getElementById("pacienteId").value = paciente.id || "";
+                    document.getElementById("nome").value = paciente.nome || "";
+                    document.getElementById("cpf").value = paciente.cpf || "";
+                    document.getElementById("nascimento").value = paciente.nascimento || "";
+                    document.getElementById("sexo").value = paciente.sexo || "";
+                    document.getElementById("telefone").value = paciente.telefone || "";
+                    document.getElementById("convenio").value = paciente.tipo || "Particular";
+                    document.getElementById("observacao").value = paciente.sintomas || "";
                 });
 
-                item.append(info, botao);
+                const chamar = document.createElement("button");
+                chamar.type = "button";
+                chamar.className = "btn-tv";
+                chamar.textContent = "Chamar na TV";
+                chamar.addEventListener("click", () => chamarNaTV(paciente.nome));
+                item.append(info, botao, chamar);
                 fila.appendChild(item);
             });
         } catch (erro) {
@@ -210,6 +225,7 @@
         resultado.textContent = "Salvando...";
 
         const dados = {
+            pacienteId: document.getElementById("pacienteId").value,
             nome: document.getElementById("nome").value.trim(),
             cpf: document.getElementById("cpf").value.trim(),
             nascimento: document.getElementById("nascimento").value,
@@ -245,6 +261,7 @@
 
             resultado.textContent = retorno.mensagem;
             form.reset();
+            document.getElementById("pacienteId").value = "";
             await carregarPacientes();
         } catch (erro) {
             console.error(erro);
