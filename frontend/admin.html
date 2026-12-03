@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Pro | Administração</title>
+    <title>Hospital Santa Aura | Administração</title>
 
     <style>
         /* CONFIGURAÇÕES GERAIS */
@@ -462,7 +462,7 @@
         <!-- NAVEGAÇÃO -->
         <div class="top-actions">
 
-            <a href="index.html" class="back-link">
+            <a href="index.html" class="back-link" data-logout>
                 ← Voltar para o login
             </a>
 
@@ -516,6 +516,7 @@
                         id="senha"
                         placeholder="Digite uma senha"
                         autocomplete="new-password"
+                        minlength="8"
                         required
                     >
                 </div>
@@ -528,6 +529,7 @@
                         <option value="atendimento">Atendimento</option>
                         <option value="triagem">Triagem</option>
                         <option value="medico">Médico</option>
+                        <option value="farmacia">Farmácia / Dispensação</option>
                     </select>
                 </div>
 
@@ -581,13 +583,13 @@
     </main>
 
     <footer>
-        Hospital Pro © 2026 | Sistema de Gestão Hospitalar
+        Hospital Santa Aura © 2026 | Sistema de Gestão Hospitalar
     </footer>
 
+    <script src="js/session.js"></script>
     <script>
 
-        // ENDEREÇO DO BACKEND
-        const API = "http://localhost:3000";
+        const API = "";
 
         // ELEMENTOS
         const form = document.getElementById("formUsuario");
@@ -703,7 +705,7 @@
 
                 mostrarMensagem(
                     erro.message === "Failed to fetch"
-                        ? "Não foi possível conectar ao servidor. Verifique se o backend está funcionando na porta 3000."
+                        ? "Não foi possível conectar ao servidor. Verifique a conexão."
                         : erro.message,
                     "erro"
                 );
