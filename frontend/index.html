@@ -1,84 +1,129 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hospital Santa Aura | Acesso</title>
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Santa Aura | Acesso</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
 <div class="container">
-  <h2>Hospital Santa Aura</h2>
-  <img src="imagem.webp" width="150px">
-  <input id="usuario" placeholder="Usuário" autocomplete="username">
-  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
-  <button id="btn-entrar" onclick="login()">Entrar</button>
+    <h2>Hospital Santa Aura</h2>
+    <img src="imagem.webp" width="150" alt="Hospital Santa Aura">
+
+    <input
+        id="usuario"
+        placeholder="Usuário"
+        autocomplete="username"
+    >
+
+    <input
+        id="senha"
+        type="password"
+        placeholder="Senha"
+        autocomplete="current-password"
+    >
+
+    <button id="btn-entrar" onclick="login()">
+        Entrar
+    </button>
 </div>
 
 <script>
 const paginasPorPerfil = {
-  triagem: "triagem.html",
-  medico: "medico.html",
-  atendimento: "atendimento.html",
-  farmacia: "medicacoes.html",
-  admin: "admin.html"
+    triagem: "triagem.html",
+    medico: "medico.html",
+    atendimento: "atendimento.html",
+    farmacia: "medicacoes.html",
+    admin: "admin.html"
 };
 
 async function login() {
-  const usuario = document.getElementById("usuario").value.trim();
-  const senha = document.getElementById("senha").value;
-  const botao = document.getElementById("btn-entrar");
+    const usuario = document.getElementById("usuario").value.trim();
+    const senha = document.getElementById("senha").value;
+    const botao = document.getElementById("btn-entrar");
 
-  if (!usuario || !senha) {
-    alert("Informe o usuário e a senha.");
-    return;
-  }
-
-  botao.disabled = true;
-  try {
-    const resposta = await fetch("/login", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ usuario, senha })
-    });
-    const data = await resposta.json();
-    if (!resposta.ok) throw new Error(data.erro || "Não foi possível entrar.");
-    console.log("Resposta do servidor:", data);
-    console.log("Perfil recebido:", data.tipo);
-    const { token, ...user } = data;
-    const destino = paginasPorPerfil[user.tipo];
-    if (!token || !destino) {
-      throw new Error("Perfil sem página de acesso configurada. Peça ao administrador para revisar o usuário.");
+    if (!usuario || !senha) {
+        alert("Informe o usuário e a senha.");
+        return;
     }
-    localStorage.setItem("hospital_token", token);
-    localStorage.setItem("hospital_user", JSON.stringify(user));
-    window.location.href = destino;
-  } catch (erro) {
-    alert(erro.message || "Não foi possível conectar ao servidor.");
-  } finally {
-    botao.disabled = false;
-  }
+
+    botao.disabled = true;
+    botao.textContent = "Entrando...";
+
+    try {
+        const resposta = await fetch("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                usuario,
+                senha
+            })
+        });
+
+        const data = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(data.erro || "Usuário ou senha inválidos.");
+        }
+
+        console.log("Usuário recebido:", data);
+
+        const destino = paginasPorPerfil[data.tipo];
+
+        if (!destino) {
+            throw new Error(
+                "Perfil não configurado: " + data.tipo
+            );
+        }
+
+        // O servidor atual não gera token.
+        // Salvamos os dados do usuário retornados pelo login.
+        localStorage.setItem(
+            "hospital_user",
+            JSON.stringify(data)
+        );
+
+        window.location.href = destino;
+
+    } catch (erro) {
+        console.error("Erro no login:", erro);
+        alert(erro.message || "Erro ao conectar ao servidor.");
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Entrar";
+    }
 }
 
 document.getElementById("senha").addEventListener("keydown", event => {
-  if (event.key === "Enter") login();
+    if (event.key === "Enter") {
+        login();
+    }
 });
 
 window.addEventListener("keydown", function(e) {
-  if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")) {
-    e.preventDefault();
-    const user = JSON.parse(localStorage.getItem("hospital_user") || "null");
-    if (
-      user &&
-      ["farmacia", "admin", "medico", "atendimento"].includes(user.tipo) &&
-      localStorage.getItem("hospital_token")
-    ) {
-      window.location.href = "almoxarifado.html";
-    } else {
-      alert("Acesso restrito ao perfil administrativo.");
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+
+        const user = JSON.parse(
+            localStorage.getItem("hospital_user") || "null"
+        );
+
+        if (
+            user &&
+            ["farmacia", "admin", "medico", "atendimento"].includes(user.tipo)
+        ) {
+            window.location.href = "almoxarifado.html";
+        } else {
+            alert("Acesso restrito ao perfil administrativo.");
+        }
     }
-  }
 });
 </script>
+
 </body>
 </html>
