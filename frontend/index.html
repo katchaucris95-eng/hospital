@@ -43,7 +43,8 @@ async function login() {
     });
     const data = await resposta.json();
     if (!resposta.ok) throw new Error(data.erro || "Não foi possível entrar.");
-
+    console.log("Resposta do servidor:", data);
+    console.log("Perfil recebido:", data.tipo);
     const { token, ...user } = data;
     const destino = paginasPorPerfil[user.tipo];
     if (!token || !destino) {
