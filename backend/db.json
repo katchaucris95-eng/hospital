@@ -1,27 +1,31 @@
-{
-  "usuarios": [
-    {
-      "usuario": "triagem",
-      "senha": "123",
-      "tipo": "triagem"
-    },
-    {
-      "usuario": "medico",
-      "senha": "123",
-      "tipo": "medico"
-    },
-    {
-      "usuario": "atendimento",
-      "senha": "123",
-      "tipo": "atendimento"
-    },
-    {
-      "id": 1792670260582,
-      "usuario": "luiza",
-      "senha": "123",
-      "tipo": "medico"
-    }
-  ],
+
+"usuarios": [
+  {
+    "id": 1,
+    "usuario": "triagem",
+    "senha": "123",
+    "tipo": "triagem"
+  },
+  {
+    "id": 2,
+    "usuario": "medico",
+    "senha": "123",
+    "tipo": "medico"
+  },
+  {
+    "id": 3,
+    "usuario": "atendimento",
+    "senha": "123",
+    "tipo": "atendimento"
+  },
+  {
+    "id": 1792670260582,
+    "usuario": "luiza",
+    "senha": "123",
+    "tipo": "medico"
+  }
+],
+
   "pacientes": [
     {
       "id": 1776857728699,
