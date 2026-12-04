@@ -21,17 +21,22 @@
     },
     {
       "id": 4,
-      "usuario": "medico",
-      "senha": "123",
-      "tipo": "medico"
-    },
-    {
-      "id": 5,
       "usuario": "almoxarifado",
       "senha": "123",
       "tipo": "almoxarifado"
     },
-  
+    {
+      "id": 5,
+      "usuario": "farmacia",
+      "senha": "123",
+      "tipo": "farmacia"
+    },
+    {
+      "id": 6,
+      "usuario": "admin",
+      "senha": "123",
+      "tipo": "admin"
+    }
   ],
   "pacientes": [],
   "triagens": [],
