@@ -20,11 +20,18 @@
       "tipo": "atendimento"
     },
     {
-      "id": 1792670260582,
-      "usuario": "luiza",
+      "id": 4,
+      "usuario": "medico",
       "senha": "123",
       "tipo": "medico"
-    }
+    },
+    {
+      "id": 5,
+      "usuario": "almoxarifado",
+      "senha": "123",
+      "tipo": "almoxarifado"
+    },
+  
   ],
   "pacientes": [],
   "triagens": [],
