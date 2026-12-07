@@ -5,629 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentinela | Almoxarifado</title>
+    <title>Hospital Santa Aura | Almoxarifado</title>
+    <link rel="stylesheet" href="css/almoxarifado.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --navy-950: #071426;
-            --navy-900: #0d203b;
-            --navy-800: #17365b;
-            --blue-700: #1d4ed8;
-            --blue-600: #2563eb;
-            --blue-500: #3b82f6;
-            --blue-100: #eaf1ff;
-            --background: #f3f6fb;
-            --white: #ffffff;
-            --text: #17243a;
-            --muted: #718096;
-            --border: #e3eaf3;
-            --green: #16a36a;
-            --orange: #e58b20;
-            --red: #dc4545;
-            --purple: #7554d8;
-            --shadow: 0 8px 24px rgba(20, 50, 90, .07);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: "Inter", sans-serif;
-            background: var(--background);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        .navbar {
-            min-height: 76px;
-            background: linear-gradient(110deg, var(--navy-950), var(--navy-800));
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            padding: 14px 5%;
-            box-shadow: 0 4px 16px rgba(7, 20, 38, .18);
-        }
-
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-
-        .logo-icon {
-            width: 44px;
-            height: 44px;
-            display: grid;
-            place-items: center;
-            background: rgba(255,255,255,.13);
-            border: 1px solid rgba(255,255,255,.16);
-            border-radius: 13px;
-            font-size: 22px;
-        }
-
-        .nav-brand h1 {
-            font-family: "Montserrat", sans-serif;
-            font-size: 18px;
-            font-weight: 800;
-        }
-
-        .nav-brand span {
-            display: block;
-            color: #c2d3e8;
-            font-size: 11px;
-            margin-top: 4px;
-        }
-
-        .nav-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .user-pill {
-            background: rgba(255,255,255,.12);
-            padding: 9px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-
-        .btn-nav {
-            color: white;
-            text-decoration: none;
-            border: 1px solid rgba(255,255,255,.3);
-            padding: 9px 14px;
-            border-radius: 9px;
-            font-size: 12px;
-        }
-
-        .btn-nav:hover {
-            background: rgba(255,255,255,.12);
-        }
-
-        .container {
-            max-width: 1400px;
-            padding: 25px 5% 0;
-            margin: auto;
-        }
-
-        .alerta-estoque {
-            background: #fff5e8;
-            border: 1px solid #f6d5a8;
-            color: #96530c;
-            border-radius: 12px;
-            padding: 14px 18px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .stat-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 19px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            box-shadow: var(--shadow);
-        }
-
-        .stat-icon {
-            width: 45px;
-            height: 45px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            font-size: 19px;
-        }
-
-        .stat-icon.purple {
-            background: #f0ebff;
-        }
-
-        .stat-icon.green {
-            background: #e7f8ef;
-        }
-
-        .stat-icon.orange {
-            background: #fff2df;
-        }
-
-        .stat-icon.red {
-            background: #ffebeb;
-        }
-
-        .stat-value {
-            font-size: 25px;
-            font-weight: 800;
-            color: var(--navy-900);
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-
-        .main-grid {
-            max-width: 1400px;
-            padding: 0 5% 40px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: minmax(280px, .85fr) minmax(0, 1.5fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-
-        .card + .card {
-            margin-top: 20px;
-        }
-
-        .card-header {
-            min-height: 58px;
-            padding: 17px 20px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .card-header h2 {
-            font-family: "Montserrat", sans-serif;
-            font-size: 14px;
-            color: var(--navy-900);
-        }
-
-        .card-body {
-            padding: 20px;
-        }
-
-        .entrada-tabs {
-            display: flex;
-            gap: 8px;
-            padding: 4px;
-            background: #f0f4fa;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 11px 7px;
-            border: 0;
-            border-radius: 8px;
-            background: transparent;
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .tab-btn.active {
-            background: white;
-            color: var(--blue-700);
-            box-shadow: 0 2px 8px rgba(20,50,90,.08);
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: #34445c;
-        }
-
-        .form-group small {
-            color: var(--muted);
-            font-weight: 400;
-        }
-
-        .form-control {
-            width: 100%;
-            min-height: 43px;
-            padding: 10px 12px;
-            border: 1px solid #dce4ef;
-            border-radius: 9px;
-            outline: none;
-            background: white;
-            color: var(--text);
-            font-size: 13px;
-            transition: .2s;
-        }
-
-        .form-control:focus,
-        .search-input:focus {
-            border-color: var(--blue-500);
-            box-shadow: 0 0 0 3px rgba(59,130,246,.12);
-        }
-
-        .btn-full {
-            width: 100%;
-            min-height: 44px;
-            border: 0;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .btn-purple {
-            background: linear-gradient(100deg, var(--navy-800), var(--blue-600));
-            color: white;
-        }
-
-        .btn-full:hover {
-            filter: brightness(1.08);
-            transform: translateY(-1px);
-        }
-
-        .btn-sm {
-            border: 0;
-            border-radius: 7px;
-            padding: 8px 10px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .btn-secondary {
-            background: #edf2f8;
-            color: #42536b;
-        }
-
-        .btn-success {
-            background: #e5f7ed;
-            color: #16834f;
-        }
-
-        .btn-danger-sm {
-            background: #ffeded;
-            color: #c83232;
-        }
-
-        .search-bar {
-            margin-bottom: 14px;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            outline: none;
-            font-size: 12px;
-        }
-
-        .filter-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-            margin-bottom: 16px;
-        }
-
-        .chip {
-            border: 1px solid var(--border);
-            background: white;
-            color: #64748b;
-            border-radius: 20px;
-            padding: 7px 12px;
-            font-size: 10px;
-            cursor: pointer;
-        }
-
-        .chip.active {
-            color: var(--blue-700);
-            background: var(--blue-100);
-            border-color: #cbdcff;
-            font-weight: 800;
-        }
-
-        .estoque-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 560px;
-        }
-
-        .estoque-table th {
-            background: #f7f9fc;
-            color: #708096;
-            text-align: left;
-            padding: 12px 10px;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: .4px;
-        }
-
-        .estoque-table td {
-            border-bottom: 1px solid #edf1f6;
-            padding: 13px 10px;
-            font-size: 11px;
-            vertical-align: middle;
-        }
-
-        .med-name {
-            color: var(--navy-900);
-            font-weight: 800;
-        }
-
-        .med-cat {
-            color: var(--muted);
-        }
-
-        .stock-badge {
-            display: inline-block;
-            padding: 6px 9px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .stock-ok {
-            color: #16834f;
-            background: #e5f7ed;
-        }
-
-        .stock-low {
-            color: #a9690d;
-            background: #fff3dc;
-        }
-
-        .stock-critical {
-            color: #c33b3b;
-            background: #ffebeb;
-        }
-
-        .stock-empty {
-            color: white;
-            background: #c93636;
-        }
-
-        .action-row {
-            display: flex;
-            justify-content: flex-end;
-            gap: 5px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 30px 12px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .empty-icon {
-            font-size: 27px;
-            margin-bottom: 9px;
-        }
-
-        .hist-item {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 12px 0;
-            border-bottom: 1px solid #edf1f6;
-        }
-
-        .hist-item:last-child {
-            border-bottom: 0;
-        }
-
-        .hist-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: var(--blue-100);
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        .hist-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .hist-med {
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--navy-900);
-        }
-
-        .hist-sub {
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 4px;
-            line-height: 1.5;
-        }
-
-        .hist-qty-pos {
-            color: var(--green);
-            font-size: 11px;
-            font-weight: 800;
-            text-align: right;
-        }
-
-        .hist-qty-neg {
-            color: var(--red);
-            font-size: 11px;
-            font-weight: 800;
-            text-align: right;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(7,20,38,.58);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal-box {
-            width: 100%;
-            max-width: 420px;
-            padding: 25px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0,0,0,.2);
-        }
-
-        .modal-title {
-            font-family: "Montserrat", sans-serif;
-            font-weight: 800;
-            font-size: 17px;
-            margin-bottom: 20px;
-            color: var(--navy-900);
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 9px;
-            margin-top: 20px;
-        }
-
-        .toast {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            max-width: calc(100% - 40px);
-            padding: 14px 18px;
-            border-radius: 10px;
-            background: var(--navy-900);
-            color: white;
-            font-size: 12px;
-            box-shadow: var(--shadow);
-            opacity: 0;
-            transform: translateY(12px);
-            pointer-events: none;
-            transition: .25s;
-            z-index: 200;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .toast-success {
-            background: #147b50;
-        }
-
-        .toast-error {
-            background: #bd3434;
-        }
-
-        .toast-warning {
-            background: #a9650e;
-        }
-
-        @media (max-width: 950px) {
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .navbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .nav-user {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .stats-bar {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .stat-card {
-                padding: 13px;
-            }
-
-            .stat-value {
-                font-size: 21px;
-            }
-
-            .card-body {
-                padding: 14px;
-            }
-
-            .card-header {
-                padding: 14px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .stats-bar {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 
 <body>
@@ -636,14 +16,14 @@
     <div class="nav-brand">
         <div class="logo-icon">📦</div>
         <div>
-            <h1>Sentinela | Almoxarifado</h1>
+            <h1>Hospital Santa Aura | Almoxarifado</h1>
             <span>Gestão de entrada e controle de estoque</span>
         </div>
     </div>
 
     <div class="nav-user">
         <span class="user-pill" id="nomeUsuario">📦 Almoxarifado</span>
-        <a href="index.html" class="btn-nav">Sair</a>
+        <a href="index.html" class="btn-nav" data-logout>Sair</a>
     </div>
 </header>
 
@@ -764,6 +144,22 @@
                                 <option value="Geral">Geral</option>
                             </select>
                         </div>
+                        <details>
+                            <summary>Informações adicionais (opcional)</summary>
+                            <div class="form-group">
+                                <label for="emDescricao">Descrição</label>
+                                <input type="text" id="emDescricao" class="form-control" maxlength="1000"
+                                       placeholder="Detalhes ou apresentação do item">
+                            </div>
+                            <div class="form-group">
+                                <label for="emMinimo">Estoque mínimo para alerta</label>
+                                <input type="number" id="emMinimo" class="form-control" min="0" step="1" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="emValidade">Validade (opcional)</label>
+                                <input type="date" id="emValidade" class="form-control">
+                            </div>
+                        </details>
 
                         <button type="button" class="btn-full btn-purple" id="btnCadastrar">
                             Registrar entrada no estoque
@@ -869,7 +265,7 @@
 
                         <tbody id="tabelaEstoque">
                             <tr>
-                                <td colspan="5">
+                                <td colspan="${podeMovimentarEstoque ? 5 : 4}">
                                     <div class="empty-state">Carregando estoque...</div>
                                 </td>
                             </tr>
@@ -926,6 +322,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="js/session.js"></script>
 <script>
 "use strict";
 
@@ -987,6 +384,16 @@ if (usuario.nome || usuario.usuario) {
 
 function nomeResponsavel() {
     return usuario.nome || usuario.usuario || "Almoxarifado";
+}
+
+const podeMovimentarEstoque = ["farmacia", "admin"].includes(usuario.tipo);
+if (!podeMovimentarEstoque) {
+    const inventoryColumn = elementos.painelNovo.closest(".main-grid > div");
+    const mainGrid = document.querySelector(".main-grid");
+    if (inventoryColumn) inventoryColumn.hidden = true;
+    if (mainGrid) mainGrid.style.gridTemplateColumns = "1fr";
+    const actionHeader = document.querySelector(".estoque-table thead th:last-child");
+    if (actionHeader) actionHeader.hidden = true;
 }
 
 // ======================================
@@ -1138,11 +545,11 @@ function atualizarStats() {
     elementos.statItens.textContent = estoqueGlobal.length;
 
     elementos.statOk.textContent = estoqueGlobal.filter(
-        m => Number(m.quantidade) > 10
+        m => Number(m.quantidade) > Number(m.quantidadeMinima ?? 10)
     ).length;
 
     elementos.statBaixo.textContent = estoqueGlobal.filter(
-        m => Number(m.quantidade) > 0 && Number(m.quantidade) <= 10
+        m => Number(m.quantidade) > 0 && Number(m.quantidade) <= Number(m.quantidadeMinima ?? 10)
     ).length;
 
     elementos.statZerado.textContent = estoqueGlobal.filter(
@@ -1156,12 +563,14 @@ function atualizarStats() {
 
 function verificarAlertas() {
     const baixo = estoqueGlobal.filter(
-        m => Number(m.quantidade) > 0 && Number(m.quantidade) <= 10
+        m => Number(m.quantidade) > 0 && Number(m.quantidade) <= Number(m.quantidadeMinima ?? 10)
     );
 
     const zerado = estoqueGlobal.filter(
         m => Number(m.quantidade) <= 0
     );
+    const vencidos = estoqueGlobal.filter(m => estadoValidade(m.validade) === "vencido");
+    const proximos = estoqueGlobal.filter(m => estadoValidade(m.validade) === "proximo");
 
     const mensagens = [];
 
@@ -1172,6 +581,8 @@ function verificarAlertas() {
     if (baixo.length) {
         mensagens.push(baixo.length + " medicamento(s) com estoque baixo");
     }
+    if (vencidos.length) mensagens.push(vencidos.length + " item(ns) vencido(s)");
+    if (proximos.length) mensagens.push(proximos.length + " item(ns) vencendo em até 30 dias");
 
     if (mensagens.length) {
         elementos.alertaTexto.textContent =
@@ -1181,6 +592,19 @@ function verificarAlertas() {
     } else {
         elementos.alertaEstoque.hidden = true;
     }
+}
+
+function estadoValidade(validade) {
+    if (!validade) return "sem-validade";
+    const [year, month, day] = String(validade).split("-").map(Number);
+    const expiry = Date.UTC(year, month - 1, day);
+    if (!Number.isFinite(expiry)) return "sem-validade";
+    const today = new Date();
+    const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const days = Math.floor((expiry - todayUtc) / 86400000);
+    if (days < 0) return "vencido";
+    if (days <= 30) return "proximo";
+    return "valido";
 }
 
 // ======================================
@@ -1238,12 +662,15 @@ function filtrarTabela() {
     const filtrados = estoqueGlobal.filter(m => {
         const nome = String(m.nome || "").toLowerCase();
         const categoria = String(m.categoria || "").toLowerCase();
+        const descricao = String(m.descricao || "").toLowerCase();
+        const validade = String(m.validade || "").toLowerCase();
 
         const correspondeCategoria =
             filtroAtivo === "todos" || m.categoria === filtroAtivo;
 
         const correspondeBusca =
-            nome.includes(busca) || categoria.includes(busca);
+            nome.includes(busca) || categoria.includes(busca) ||
+            descricao.includes(busca) || validade.includes(busca);
 
         return correspondeCategoria && correspondeBusca;
     });
@@ -1257,22 +684,24 @@ elementos.buscaMed.addEventListener("input", filtrarTabela);
 // SITUAÇÃO DO ESTOQUE
 // ======================================
 
-function getStockClass(quantidade) {
+function getStockClass(quantidade, minimo) {
     const qtd = Number(quantidade);
+    const limite = Number(minimo ?? 10);
 
     if (qtd <= 0) return "stock-empty";
-    if (qtd <= 5) return "stock-critical";
-    if (qtd <= 10) return "stock-low";
+    if (qtd <= limite / 2) return "stock-critical";
+    if (qtd <= limite) return "stock-low";
 
     return "stock-ok";
 }
 
-function getStockIcon(quantidade) {
+function getStockIcon(quantidade, minimo) {
     const qtd = Number(quantidade);
+    const limite = Number(minimo ?? 10);
 
     if (qtd <= 0) return "🛑";
-    if (qtd <= 5) return "🔴";
-    if (qtd <= 10) return "🟡";
+    if (qtd <= limite / 2) return "🔴";
+    if (qtd <= limite) return "🟡";
 
     return "🟢";
 }
@@ -1299,29 +728,13 @@ function renderizarTabela(data) {
     elementos.tabelaEstoque.innerHTML = data.map(m => {
         const nome = escaparHTML(m.nome);
         const categoria = escaparHTML(m.categoria || "-");
+        const descricao = escaparHTML(m.descricao || "");
         const unidade = escaparHTML(m.unidade || "-");
         const qtd = Number(m.quantidade) || 0;
+        const minimo = Number(m.quantidadeMinima ?? 10);
         const id = escaparHTML(m.id);
 
-        return `
-            <tr>
-                <td>
-                    <div class="med-name">${nome}</div>
-                </td>
-
-                <td>
-                    <div class="med-cat">${categoria}</div>
-                </td>
-
-                <td>
-                    <span class="stock-badge ${getStockClass(qtd)}">
-                        ${getStockIcon(qtd)} ${qtd}
-                    </span>
-                </td>
-
-                <td>${unidade}</td>
-
-                <td>
+        const actions = podeMovimentarEstoque ? `
                     <div class="action-row">
                         <button
                             type="button"
@@ -1339,7 +752,26 @@ function renderizarTabela(data) {
                             Excluir
                         </button>
                     </div>
+                ` : "";
+        return `
+            <tr>
+                <td>
+                    <div class="med-name">${nome}</div>
+                    <div class="med-cat">${descricao}</div>
                 </td>
+
+                <td>
+                    <div class="med-cat">${categoria}</div>
+                </td>
+
+                <td>
+                    <span class="stock-badge ${getStockClass(qtd, minimo)}">
+                        ${getStockIcon(qtd, minimo)} ${qtd}
+                    </span>
+                </td>
+
+                <td>${unidade}</td>
+                ${podeMovimentarEstoque ? `<td>${actions}</td>` : ""}
             </tr>
         `;
     }).join("");
@@ -1375,6 +807,9 @@ async function darEntrada() {
     const qtd = Number(document.getElementById("emQtd").value);
     const unidade = document.getElementById("emUnidade").value;
     const categoria = document.getElementById("emCategoria").value;
+    const descricao = document.getElementById("emDescricao").value.trim();
+    const quantidadeMinima = Number(document.getElementById("emMinimo").value);
+    const validade = document.getElementById("emValidade").value;
 
     if (!nome) {
         showToast("Digite o nome do medicamento.", "warning");
@@ -1383,6 +818,10 @@ async function darEntrada() {
 
     if (!quantidadeValida(qtd)) {
         showToast("Informe uma quantidade inteira maior que zero.", "warning");
+        return;
+    }
+    if (!Number.isSafeInteger(quantidadeMinima) || quantidadeMinima < 0) {
+        showToast("Informe um estoque mínimo válido.", "warning");
         return;
     }
 
@@ -1397,12 +836,18 @@ async function darEntrada() {
                 quantidade: qtd,
                 unidade,
                 categoria,
+                descricao,
+                quantidadeMinima,
+                validade,
                 responsavel: nomeResponsavel()
             })
         });
 
         document.getElementById("emNome").value = "";
         document.getElementById("emQtd").value = "10";
+        document.getElementById("emDescricao").value = "";
+        document.getElementById("emMinimo").value = "5";
+        document.getElementById("emValidade").value = "";
 
         showToast(dados.mensagem || "Medicamento cadastrado!", "success");
 
@@ -1656,7 +1101,7 @@ function renderizarHistorico() {
     }
 
     elementos.historicoEntradas.innerHTML =
-        historicoGlobal.slice(0, 20).map(item => {
+        historicoGlobal.map(item => {
             let icone = "📦";
             let sinal = "";
             let classeQuantidade = "hist-qty-pos";
@@ -1680,6 +1125,15 @@ function renderizarHistorico() {
                 descricao = "Exclusão";
                 classeQuantidade = "hist-qty-neg";
                 sinal = "-";
+            } else if (item.tipo === "dispensacao") {
+                icone = "💊";
+                sinal = "-";
+                classeQuantidade = "hist-qty-neg";
+                descricao = `Dispensação${item.paciente ? ` para ${escaparHTML(item.paciente)}` : ""}${item.prescricaoId ? ` · Prescrição ${escaparHTML(item.prescricaoId)}` : ""}`;
+            } else if (item.tipo === "estorno") {
+                icone = "↩️";
+                sinal = "+";
+                descricao = `Estorno${item.paciente ? ` para ${escaparHTML(item.paciente)}` : ""}`;
             }
 
             const observacao = item.observacao
@@ -1730,10 +1184,9 @@ document.getElementById("btnAtualizarHistorico")
 // ======================================
 
 async function iniciarAlmoxarifado() {
-    await Promise.all([
-        carregarEstoque(),
-        carregarHistorico()
-    ]);
+    const operations = [carregarEstoque()];
+    if (podeMovimentarEstoque) operations.push(carregarHistorico());
+    await Promise.all(operations);
 }
 
 iniciarAlmoxarifado();
